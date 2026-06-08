@@ -1,0 +1,21 @@
+# NOTE: mamba-ssm and causal-conv1d are required for WaveSP-Net but must be
+# installed separately after torch (they need a matching CUDA version).
+# Run: pip install causal-conv1d mamba-ssm pytorch_wavelets PyWavelets
+# If CUDA is unavailable, WaveSP-Net cannot run; skip it and use CPU for the other two.
+
+torch>=2.1.0
+torchaudio>=2.1.0
+transformers>=4.40.0
+huggingface_hub>=0.22.0
+datasets>=2.18.0
+accelerate
+timm
+soundfile
+librosa
+numpy
+scipy
+scikit-learn
+pandas
+matplotlib
+tqdm
+pyyaml

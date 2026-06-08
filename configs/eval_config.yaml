@@ -1,0 +1,35 @@
+dataset:
+  name: CompSpoof
+  hf_repo: DeepFense/CompSpoof
+  local_dir: data/raw/CompSpoof
+  manifest: data/manifests/compspoof_eval.csv
+  target_sr: 16000
+  target_len_s: 4.0
+
+models:
+  df_arena:
+    hf_id: Speech-Arena-2025/DF_Arena_1B_V_1
+    trust_remote_code: true
+    device: cuda
+    output_scores: results/scores/df_arena_scores.csv
+
+  nes2net:
+    code_dir: models/nes2net
+    hf_checkpoint_repo: nielsr/nes2net-checkpoints
+    checkpoint_filename: WavLM_Nes2Net_X_e75_seed420_valid0.03192785031473534.pt
+    checkpoint_local: checkpoints/nes2net/WavLM_Nes2Net_X.pt
+    device: cuda
+    output_scores: results/scores/nes2net_scores.csv
+
+  wavesp:
+    code_dir: models/wavesp
+    hf_repo: xxuan-speech/WaveSP-Net
+    checkpoint_filename: WaveSP-Net.pt
+    checkpoint_local: checkpoints/wavesp/WaveSP-Net.pt
+    device: cuda
+    output_scores: results/scores/wavesp_scores.csv
+
+evaluation:
+  output_dir: results/
+  report_file: results/zero_shot_report.csv
+  metrics: [EER, AUC, F1, Accuracy]

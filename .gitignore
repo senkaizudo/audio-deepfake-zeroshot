@@ -1,0 +1,49 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python / notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local virtual environments
+.venv/
+.venv_*/
+venv/
+env/
+
+# Local data and generated preprocessing artifacts
+data/raw/
+data/processed/
+*.tar.gz
+*.zip
+*.wav
+*.flac
+*.mp3
+
+# Model checkpoints and downloaded model caches
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+.cache/
+
+# Third-party model repos cloned during setup
+models/nes2net/
+models/wavesp/
+
+# Local logs and machine-specific files
+logs/
+*.log
+.idea/
+.vscode/
+.DS_Store
+
+# OS/package-manager leftovers
+*.deb

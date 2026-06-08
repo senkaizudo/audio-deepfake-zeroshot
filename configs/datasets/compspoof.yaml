@@ -1,0 +1,12 @@
+name: compspoof
+type: hf
+display_name: "CompSPOOF (HuggingFace)"
+hf_repo: "DeepFense/CompSpoof"
+hf_split: "test"
+local_dir: "data/raw/CompSpoof"
+label_map:
+  label_key: "label"
+  genuine: "genuine"
+  spoof: "spoof"
+target_sr: 16000
+target_len_s: 4.0

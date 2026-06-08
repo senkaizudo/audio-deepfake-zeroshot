@@ -1,0 +1,47 @@
+# Dataset Configuration Template
+# 
+# Copy this file and fill in the required fields for your dataset.
+# 
+# TYPE 1: HuggingFace dataset
+# name: my_hf_dataset
+# type: hf
+# display_name: "My HF Dataset"
+# hf_repo: "org/repo-name"
+# hf_split: "train"
+# label_map:
+#   label_key: "label"
+#   genuine: "genuine"
+#   spoof: "spoof"
+# target_sr: 16000
+# target_len_s: 4.0
+# 
+# TYPE 2: Local directory (auto-discovery)
+# name: my_local_dataset
+# type: local
+# display_name: "My Local Dataset"
+# local_dir: data/raw/my_dataset
+# target_sr: 16000
+# target_len_s: 4.0
+# 
+# TYPE 3: Local with pre-existing manifest
+# name: my_labeled_set
+# type: manifest
+# display_name: "My Labeled Set"
+# manifest_path: data/manifests/my_labeled_set.csv
+# target_sr: 16000
+# target_len_s: 4.0
+#
+# Manifest CSV format: file_path, label
+
+name: template
+type: hf
+display_name: "Template Dataset (edit me)"
+hf_repo: "example/dataset"
+hf_split: "train"
+label_map:
+  label_key: "label"
+  genuine: "genuine"
+  spoof: "spoof"
+target_sr: 16000
+target_len_s: 4.0
+# add your dataset here!
