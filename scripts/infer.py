@@ -43,6 +43,8 @@ def main():
     parser.add_argument("--output", required=True, help="Output CSV path")
     parser.add_argument("--limit", type=int, default=None,
                         help="Only run on the first N samples (for quick tests)")
+    parser.add_argument("--batch-size", type=int, default=1,
+                        help="Number of samples to score per model call when supported")
 
     args = parser.parse_args()
 
@@ -65,19 +67,39 @@ def main():
     model.eval()
     
     scores = []
-    print(f"Running inference on {len(manifest_rows)} samples...")
+    batch_size = max(1, args.batch_size)
+    print(f"Running inference on {len(manifest_rows)} samples (batch_size={batch_size})...")
     
-    for row in tqdm(manifest_rows, desc=args.model):
+    for start in tqdm(range(0, len(manifest_rows), batch_size), desc=args.model):
+        batch_rows = manifest_rows[start:start + batch_size]
+        audio_batch = []
+        sr_batch = []
+        valid_rows = []
+
+        for row in batch_rows:
+            try:
+                audio, sr = sf.read(row["file_path"], dtype="float32")
+                audio_batch.append(audio)
+                sr_batch.append(sr)
+                valid_rows.append(row)
+            except Exception as e:
+                print(f"Error loading {row['file_path']}: {e}")
+
+        if not valid_rows:
+            continue
+
         try:
-            audio, sr = sf.read(row["file_path"], dtype="float32")
-            score = model.predict(audio, sr)
+            batch_scores = model.predict_batch(audio_batch, sr_batch)
+        except Exception as e:
+            print(f"Error processing batch starting at row {start}: {e}")
+            continue
+
+        for row, score in zip(valid_rows, batch_scores):
             scores.append({
                 "file_path": row["file_path"],
                 "label": row.get("label", "unknown"),
                 "score": score
             })
-        except Exception as e:
-            print(f"Error processing {row['file_path']}: {e}")
     
     df = pd.DataFrame(scores)
     output_path = Path(args.output)

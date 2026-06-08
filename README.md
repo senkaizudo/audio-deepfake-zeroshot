@@ -23,6 +23,14 @@ The following are intentionally ignored because they are large, generated, priva
 - `models/nes2net/` and `models/wavesp/` cloned upstream repositories.
 - Python caches, notebook checkpoints, logs, and local IDE files.
 
+## Detailed Operations Guide
+
+For full setup notes, dataset onboarding, batching behavior, terminal commands, folder utility, and admin-server packaging, see:
+
+```text
+docs/SETUP_AND_OPERATIONS.md
+```
+
 ## Setup
 
 ```bash
@@ -100,13 +108,32 @@ python scripts/infer.py \
   --model df_arena \
   --dataset compspoof \
   --device cuda \
+  --batch-size 1 \
   --output results/scores/df_arena_scores.csv
 
 python scripts/infer.py \
   --model nes2net \
   --dataset compspoof \
   --device cuda \
+  --batch-size 8 \
   --output results/scores/nes2net_scores.csv
+```
+
+Nes2Net supports true tensor batching through `--batch-size`; DF-Arena and WaveSP-Net currently use the compatible fallback loop.
+
+Build the report from terminal:
+
+```bash
+python scripts/evaluate.py \
+  --scores-dir results/scores \
+  --output results/zero_shot_report.csv \
+  --dataset-name CompSpoof
+```
+
+Package a clean source zip for admin/server deployment:
+
+```bash
+python scripts/package_release.py --include-results
 ```
 
 ## Current Demo Results

@@ -41,6 +41,18 @@ class BaseModel(ABC):
             Score between 0 and 1 (higher = more likely fake)
         """
         pass
+
+    def predict_batch(self, audio_batch, sr_batch):
+        """Predict scores for a batch of waveforms.
+
+        Subclasses can override this for true model-level batching. The default
+        implementation preserves compatibility by calling ``predict`` one item
+        at a time.
+        """
+        return [
+            self.predict(audio, sr)
+            for audio, sr in zip(audio_batch, sr_batch)
+        ]
     
     def to(self, device):
         """Move model to device."""

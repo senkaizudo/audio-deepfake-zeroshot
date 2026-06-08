@@ -201,17 +201,23 @@ class Nes2NetModel(BaseModel):
 
     def predict(self, audio, sr):
         """Return the spoof/fake probability in [0, 1] (higher = more fake)."""
+        return self.predict_batch([audio], [sr])[0]
+
+    def predict_batch(self, audio_batch, sr_batch):
+        """Return spoof/fake probabilities for a batch of waveforms."""
         if not self._loaded:
             self.load_model()
 
-        input_tensor = self.preprocess(audio, sr)
+        input_tensor = torch.cat([
+            self.preprocess(audio, sr)
+            for audio, sr in zip(audio_batch, sr_batch)
+        ], dim=0)
 
         with torch.no_grad():
-            raw = self.model(input_tensor)
-        raw_score = float(raw.reshape(-1)[0].item())
+            raw = self.model(input_tensor).reshape(-1).detach().cpu().numpy()
 
         # Upstream: higher raw => more real. Flip so higher => more fake.
-        score = float(1.0 / (1.0 + np.exp(raw_score)))  # sigmoid(-raw)
-        if not np.isfinite(score):
-            raise ValueError(f"{self.model_name} produced a non-finite score: {score}")
-        return score
+        scores = 1.0 / (1.0 + np.exp(raw))  # sigmoid(-raw)
+        if not np.all(np.isfinite(scores)):
+            raise ValueError(f"{self.model_name} produced non-finite scores: {scores}")
+        return [float(score) for score in scores]
